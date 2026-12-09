@@ -1,0 +1,114 @@
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html>
+  <link rel="stylesheet" type="text/css" href="style.css">
+
+<script>
+  function query_by_string(inputText) {
+    // Do something with the input text
+    document.getElementById('results').innerHTML = '';
+
+      fetch(`/query/${inputText}`)
+    .then(response => response.json())
+    .then(data => {
+      console.log(data)
+      const images = data.images;
+      const resultsDiv = document.getElementById('results');
+      images.forEach(imagePath => {
+        const img = document.createElement('img');
+        img.src =  imagePath;
+        resultsDiv.appendChild(img);
+      });
+    })
+    .catch(error => console.error('Error retrieving images:', error));
+
+    
+  }
+
+  function change_tab(idtab) {
+      const tabs = document.querySelectorAll('#tabs ul li a');
+      const tabContent = document.querySelectorAll('#tabs div');
+
+      tabs.forEach((tab) => {
+        tab.classList.remove('active');
+      });
+
+      tabContent.forEach((tab) => {
+        tab.classList.remove('active');
+      });
+
+      const tab = document.getElementById(idtab);
+
+      tab.classList.add('active');
+      document.querySelector(tab.getAttribute('href')).classList.add('active');
+    }
+
+    function fetch_service(file, service){
+
+      img = document.getElementById('output-img')
+      img.src = URL.createObjectURL(file);
+      
+      document.getElementById("results").innerHTML = '<h2>Carregant...</h2>';
+
+      var formData = new FormData();
+      formData.append('file', file);
+
+      var requestOptions = {
+          method: 'POST',
+          body: formData,
+          redirect: 'follow'
+      };
+
+      if (service == "date"){
+        endpoint = "http://158.109.8.44:8080/service/date/"
+      }
+      if (service == "caption"){
+        endpoint = "http://158.109.8.44:8080/service/caption/"
+      }
+
+      fetch(endpoint, requestOptions)
+        .then(response => response.json())
+        .then(result => {
+          document.getElementById('results').innerHTML = "<h3>" + JSON.stringify(result.result) + "</h3>";
+
+        })
+
+
+    }
+  </script>
+
+<head></head>
+  <body onload="change_tab('tab-text2image')">
+    <div style="display: flex; justify-content: center; margin-top: 50px;">
+      <div style="width: 30%;">
+        <div id="tabs">
+          <ul>
+            <li><a href="#tab-text2image" onclick="change_tab('tab-text2image')">Text2Image</a></li>
+
+
+          </ul>
+          <div id="tab-text2image">
+            <form onsubmit="query_by_string(document.getElementById('query').value); return false;">
+              <label for="query">Enter some text:</label>
+              <input type="text" id="query" name="query" required>
+              <button type="submit">Submit</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div style="width: 70%;">
+        <div class="container">
+          <iframe src="./map.html"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 50px;">
+      <div id="results"></div>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-top: 50px;">
+      <img style="max-width: 100%; max-height: 256px;" id="output-img">
+    </div>
+  </body>
+  </html>
+</html>
